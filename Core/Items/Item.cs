@@ -38,6 +38,24 @@ public class Item
     /// </summary>
     public string GetName()
     {
+        return Name;
+    }
+
+    /// <summary>
+    /// 获取带颜色格式的名称（用于控制台显示）
+    /// </summary>
+    public (string name, ConsoleColor color) GetNameWithColor()
+    {
+        ConsoleColor color = Quality switch
+        {
+            ItemQuality.Common => ConsoleColor.Gray,
+            ItemQuality.Uncommon => ConsoleColor.Green,
+            ItemQuality.Rare => ConsoleColor.Cyan,
+            ItemQuality.Epic => ConsoleColor.Magenta,
+            ItemQuality.Legendary => ConsoleColor.Yellow,
+            _ => ConsoleColor.White
+        };
+
         string qualityPrefix = Quality switch
         {
             ItemQuality.Common => "[白]",
@@ -48,7 +66,7 @@ public class Item
             _ => ""
         };
 
-        return $"{qualityPrefix} {Name}";
+        return ($"{qualityPrefix} {Name}", color);
     }
 
     /// <summary>

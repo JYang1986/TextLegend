@@ -51,7 +51,7 @@ public class SaveSystem
                 saveData.Helmet = SerializeItem(character.Equipment.Helmet);
 
             // 保存背包
-            saveData.InventoryItems = new List<string>();
+            saveData.InventoryItems = new List<string?>();
             for (int i = 0; i < character.Inventory.Capacity; i++)
             {
                 var item = character.Inventory.GetItem(i);
@@ -139,9 +139,10 @@ public class SaveSystem
             {
                 for (int i = 0; i < saveData.InventoryItems.Count; i++)
                 {
-                    if (!string.IsNullOrEmpty(saveData.InventoryItems[i]))
+                    var itemJson = saveData.InventoryItems[i];
+                    if (!string.IsNullOrEmpty(itemJson))
                     {
-                        var item = DeserializeItem(saveData.InventoryItems[i]);
+                        var item = DeserializeItem(itemJson);
                         if (item != null)
                         {
                             character.Inventory.AddItem(item);

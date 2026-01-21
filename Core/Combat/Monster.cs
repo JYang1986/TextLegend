@@ -65,19 +65,30 @@ public static class MonsterSpawner
     {
         var templates = new List<MonsterTemplate>
         {
-            new() { Name = "鸡", BaseHp = 20, BaseAttack = 2, BaseDefense = 0 },
-            new() { Name = "鹿", BaseHp = 30, BaseAttack = 3, BaseDefense = 1 },
-            new() { Name = "狼", BaseHp = 50, BaseAttack = 5, BaseDefense = 2 },
-            new() { Name = "僵尸", BaseHp = 80, BaseAttack = 8, BaseDefense = 3 },
-            new() { Name = "骷髅战士", BaseHp = 120, BaseAttack = 12, BaseDefense = 5 },
-            new() { Name = "白野猪", BaseHp = 200, BaseAttack = 15, BaseDefense = 8 },
-            new() { Name = "祖玛卫士", BaseHp = 350, BaseAttack = 25, BaseDefense = 12 },
+            new() { Name = "鸡", BaseHp = 20, BaseAttack = 2, BaseDefense = 0, MinLevel = 1, MaxLevel = 5 },
+            new() { Name = "鹿", BaseHp = 30, BaseAttack = 3, BaseDefense = 1, MinLevel = 1, MaxLevel = 8 },
+            new() { Name = "狼", BaseHp = 50, BaseAttack = 5, BaseDefense = 2, MinLevel = 5, MaxLevel = 12 },
+            new() { Name = "僵尸", BaseHp = 80, BaseAttack = 8, BaseDefense = 3, MinLevel = 10, MaxLevel = 18 },
+            new() { Name = "骷髅战士", BaseHp = 120, BaseAttack = 12, BaseDefense = 5, MinLevel = 15, MaxLevel = 25 },
+            new() { Name = "白野猪", BaseHp = 200, BaseAttack = 15, BaseDefense = 8, MinLevel = 20, MaxLevel = 30 },
+            new() { Name = "祖玛卫士", BaseHp = 350, BaseAttack = 25, BaseDefense = 12, MinLevel = 25, MaxLevel = 50 },
         };
 
-        int templateIndex = Math.Min(level / 10, templates.Count - 1);
-        var template = templates[templateIndex];
+        // 找出适合当前等级的所有怪物
+        var suitableMonsters = templates.Where(t => level >= t.MinLevel && level <= t.MaxLevel).ToList();
 
-        float levelMultiplier = 1 + (level % 10) * 0.1f;
+        // 如果没有合适的，选择最接近的
+        if (suitableMonsters.Count == 0)
+        {
+            suitableMonsters = templates.Where(t => t.MinLevel <= level + 5).ToList();
+            if (suitableMonsters.Count == 0)
+                suitableMonsters = new List<MonsterTemplate> { templates[0] };
+        }
+
+        // 随机选择一个合适的怪物
+        var template = suitableMonsters[Random.Shared.Next(suitableMonsters.Count)];
+
+        float levelMultiplier = 1 + (level - template.MinLevel) * 0.1f;
 
         return new Monster
         {
@@ -160,7 +171,7 @@ public static class MonsterSpawner
                 Type = Items.ItemType.Potion,
                 Quality = Items.ItemQuality.Common,
                 HealHp = 50 + level * 10,
-                StackSize = 50,
+                StackSize = 10,
                 Count = Random.Shared.Next(1, 6),
                 Price = 10
             },
@@ -180,5 +191,7 @@ public static class MonsterSpawner
         public int BaseHp { get; init; }
         public int BaseAttack { get; init; }
         public int BaseDefense { get; init; }
+        public int MinLevel { get; init; }
+        public int MaxLevel { get; init; }
     }
 }

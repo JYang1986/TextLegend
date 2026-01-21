@@ -21,15 +21,20 @@ public class Inventory
     /// </summary>
     public bool AddItem(Item item)
     {
-        // 尝试堆叠
+        // 尝试堆叠（对于相同名称和类型的物品进行堆叠）
         if (item.StackSize > 1)
         {
             for (int i = 0; i < _items.Length; i++)
             {
-                if (_items[i]?.Id == item.Id && _items[i].Count < _items[i].StackSize)
+                var existingItem = _items[i];
+                if (existingItem != null &&
+                    existingItem.Name == item.Name &&
+                    existingItem.Type == item.Type &&
+                    existingItem.Quality == item.Quality &&
+                    existingItem.Count < existingItem.StackSize)
                 {
-                    int canAdd = Math.Min(item.Count, _items[i].StackSize - _items[i].Count);
-                    _items[i].Count += canAdd;
+                    int canAdd = Math.Min(item.Count, existingItem.StackSize - existingItem.Count);
+                    existingItem.Count += canAdd;
                     item.Count -= canAdd;
                     if (item.Count <= 0)
                         return true;
@@ -59,11 +64,12 @@ public class Inventory
         if (index < 0 || index >= _items.Length)
             return false;
 
-        if (_items[index] == null)
+        var item = _items[index];
+        if (item == null)
             return false;
 
-        _items[index].Count -= count;
-        if (_items[index].Count <= 0)
+        item.Count -= count;
+        if (item.Count <= 0)
         {
             _items[index] = null;
         }
@@ -142,14 +148,40 @@ public class Inventory
 
         for (int i = 0; i < _items.Length; i++)
         {
-            if (_items[i] != null)
+            var item = _items[i];
+            if (item != null)
             {
-                string countStr = _items[i].Count > 1 ? $" x{_items[i].Count}" : "";
-                sb.AppendLine($"[{i + 1:D2}] {_items[i].GetName()}{countStr}");
+                string countStr = item.Count > 1 ? $" x{item.Count}" : "";
+                var (name, _) = item.GetNameWithColor();
+                sb.AppendLine($"[{i + 1:D2}] {name}{countStr}");
             }
         }
 
         sb.AppendLine("===================================");
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// 显示背包（带颜色）
+    /// </summary>
+    public void DisplayWithColor()
+    {
+        Console.WriteLine($"======= 背包 ({Count}/{Capacity}) =======");
+
+        for (int i = 0; i < _items.Length; i++)
+        {
+            var item = _items[i];
+            if (item != null)
+            {
+                string countStr = item.Count > 1 ? $" x{item.Count}" : "";
+                var (name, color) = item.GetNameWithColor();
+
+                Console.ForegroundColor = color;
+                Console.WriteLine($"[{i + 1:D2}] {name}{countStr}");
+            }
+        }
+
+        Console.ResetColor();
+        Console.WriteLine("===================================");
     }
 }

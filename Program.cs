@@ -129,7 +129,7 @@ public class Program
                 Type = ItemType.Potion,
                 Quality = ItemQuality.Common,
                 HealHp = 30,
-                StackSize = 50,
+                StackSize = 10,
                 Count = 1,
                 Price = 5
             });
@@ -251,7 +251,7 @@ public class Program
     /// </summary>
     private static void ShowInventory()
     {
-        Console.WriteLine(_player!.Inventory.GetDescription());
+        _player!.Inventory.DisplayWithColor();
     }
 
     /// <summary>
@@ -259,7 +259,7 @@ public class Program
     /// </summary>
     private static void ShowEquipment()
     {
-        Console.WriteLine(_player!.Equipment.GetDescription());
+        _player!.Equipment.DisplayWithColor();
     }
 
     /// <summary>

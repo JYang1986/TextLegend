@@ -103,6 +103,40 @@ public class Equipment
         sb.AppendLine("========================");
         return sb.ToString();
     }
+
+    /// <summary>
+    /// 显示装备（带颜色）
+    /// </summary>
+    public void DisplayWithColor()
+    {
+        Console.WriteLine("======= 当前装备 =======");
+
+        DisplayEquipmentSlot("武器", Weapon);
+        DisplayEquipmentSlot("盔甲", Armour);
+        DisplayEquipmentSlot("头盔", Helmet);
+        DisplayEquipmentSlot("项链", Necklace);
+        DisplayEquipmentSlot("戒指", Ring1);
+        DisplayEquipmentSlot("戒指", Ring2);
+
+        Console.ResetColor();
+        Console.WriteLine("========================");
+    }
+
+    private void DisplayEquipmentSlot(string slotName, Item? item)
+    {
+        Console.Write($"[{slotName}] ");
+        if (item != null)
+        {
+            var (name, color) = item.GetNameWithColor();
+            Console.ForegroundColor = color;
+            Console.WriteLine(name);
+            Console.ResetColor();
+        }
+        else
+        {
+            Console.WriteLine("无");
+        }
+    }
 }
 
 /// <summary>

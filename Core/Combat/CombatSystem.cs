@@ -77,6 +77,7 @@ public class CombatSystem
     /// </summary>
     private bool CanPlayerAttack()
     {
+        if (_player == null) return false;
         var elapsed = DateTime.Now - _lastPlayerAttack;
         return elapsed.TotalMilliseconds >= _player.AttackSpeed;
     }
@@ -114,6 +115,7 @@ public class CombatSystem
     /// </summary>
     private bool CanMonsterAttack()
     {
+        if (_currentMonster == null) return false;
         var elapsed = DateTime.Now - _lastMonsterAttack;
         return elapsed.TotalMilliseconds >= _currentMonster.AttackSpeed;
     }
@@ -151,7 +153,10 @@ public class CombatSystem
             Console.WriteLine("\n获得物品:");
             foreach (var item in _currentMonster.DropItems)
             {
-                Console.WriteLine($"  - {item.GetName()}");
+                var (name, color) = item.GetNameWithColor();
+                Console.ForegroundColor = color;
+                Console.WriteLine($"  - {name}");
+                Console.ResetColor();
                 _player.Inventory.AddItem(item);
             }
         }
@@ -174,7 +179,7 @@ public class CombatSystem
 
         var skill = _player.Skills[skillIndex];
 
-        if (!skill.CanUse(_player.CurrentMp))
+        if (!skill.CanUse(_player.CurrentMp, _player.Level))
         {
             return;
         }

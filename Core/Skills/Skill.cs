@@ -24,11 +24,18 @@ public class Skill
     /// <summary>
     /// 是否可以使用
     /// </summary>
-    public bool CanUse(int currentMp)
+    public bool CanUse(int currentMp, int playerLevel = 1)
     {
+        // 检查等级要求
+        if (playerLevel < RequiredLevel)
+        {
+            Console.WriteLine($"{Name}: 需要 {RequiredLevel} 级才能使用！(当前: {playerLevel} 级)");
+            return false;
+        }
+
         if (currentMp < MpCost)
         {
-            Console.WriteLine($"{Name}: MP不足！");
+            Console.WriteLine($"{Name}: MP不足！需要 {MpCost} MP");
             return false;
         }
 
@@ -119,8 +126,8 @@ public static class WarriorSkills
         return new List<Skill>
         {
             new Skill { Id = 1, Name = "基础剑术", CharacterClass = CharacterClass.Warrior, Type = SkillType.Active, DamagePercent = 120, MpCost = 5, Cooldown = 2 },
-            new Skill { Id = 2, Name = "烈火剑法", CharacterClass = CharacterClass.Warrior, Type = SkillType.Active, DamagePercent = 200, MpCost = 20, Cooldown = 10, RequiredLevel = 10 },
-            new Skill { Id = 3, Name = "半月弯刀", CharacterClass = CharacterClass.Warrior, Type = SkillType.Active, DamagePercent = 150, MpCost = 15, Range = 2, Cooldown = 5, RequiredLevel = 20 },
+            new Skill { Id = 2, Name = "烈火剑法", CharacterClass = CharacterClass.Warrior, Type = SkillType.Active, DamagePercent = 200, MpCost = 20, Cooldown = 10, RequiredLevel = 20 },
+            new Skill { Id = 3, Name = "半月弯刀", CharacterClass = CharacterClass.Warrior, Type = SkillType.Active, DamagePercent = 150, MpCost = 15, Range = 2, Cooldown = 5, RequiredLevel = 10 },
         };
     }
 }
